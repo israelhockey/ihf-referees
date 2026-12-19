@@ -20,6 +20,6 @@ Referee scheduling, tracking and pay for the Israel Ice Hockey Federation.
 ## Setup (one time)
 1. Supabase → SQL editor → run `schema.sql`, then `seed.sql`, then the private phone-numbers file (not in this repo).
 2. Supabase → Authentication → URL configuration: Site URL = the GitHub Pages address.
-3. Supabase → Authentication → Users → invite each admin's email, then in SQL: `insert into admins(user_id, name) select id, 'Josh' from auth.users where email = '...';`
+3. Add an admin: in SQL run `insert into admins(email, name) values ('name@email.com', 'Josh');` Then they open `#/admin`, enter that email and tap the link they get.
 4. GitHub repo → Settings → Secrets → Actions: add `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_KEY` (Supabase → Project settings → API keys).
 5. GitHub repo → Settings → Pages → Source: GitHub Actions.

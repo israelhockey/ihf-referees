@@ -35,7 +35,7 @@ export async function sendLoginLink(email) {
   await ready();
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { emailRedirectTo: location.origin + location.pathname + '#/admin', shouldCreateUser: false },
+    options: { emailRedirectTo: location.origin + location.pathname + '#/admin', shouldCreateUser: true },
   });
   if (error) throw new Error(error.message);
 }

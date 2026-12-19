@@ -77,13 +77,13 @@ language sql stable as $$
 $$;
 
 create table if not exists admins (
-  user_id uuid primary key,       -- auth.users id
+  email text primary key,         -- admin logs in with this email (magic link)
   name text
 );
 
 create or replace function is_admin() returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists(select 1 from admins where user_id = auth.uid())
+  select exists(select 1 from admins where lower(email) = lower(auth.jwt() ->> 'email'))
 $$;
 
 -- ---------- Games & slots ----------
@@ -322,7 +322,7 @@ do $$ declare t text; begin
   end loop;
 end $$;
 drop policy if exists admin_self on admins;
-create policy admin_self on admins for select to authenticated using (user_id = auth.uid());
+create policy admin_self on admins for select to authenticated using (lower(email) = lower(auth.jwt() ->> 'email'));
 
 -- views run with the caller's rights, so table policies apply
 alter view worked_slots set (security_invoker = true);
@@ -528,7 +528,7 @@ end $$;
 
 create or replace function admin_whoami() returns json
 language sql stable security definer set search_path = public as $$
-  select json_build_object('admin', is_admin(), 'name', (select name from admins where user_id = auth.uid()))
+  select json_build_object('admin', is_admin(), 'name', (select name from admins where lower(email) = lower(auth.jwt() ->> 'email')))
 $$;
 
 do $$ declare f text; begin
