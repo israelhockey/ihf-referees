@@ -587,3 +587,4 @@ begin
   return result;
 end $$;
 revoke all on function sync_upsert_game(text,text,text,text,timestamptz,text,text,int,int,text[]) from public, anon, authenticated;
+grant execute on function sync_upsert_game(text,text,text,text,timestamptz,text,text,int,int,text[]) to service_role;
