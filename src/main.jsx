@@ -8,7 +8,8 @@ import { DEMO } from './api.js';
 function route() {
   const h = location.hash.replace(/^#\/?/, '');
   if (h.startsWith('r/')) return { page: 'ref', token: h.slice(2).split(/[/?]/)[0] };
-  if (h.startsWith('admin') || h.includes('access_token')) return { page: 'admin' };
+  // coming back from the email login link: tokens/code/error arrive in the hash or the query string
+  if (h.startsWith('admin') || /access_token|error_description|type=(magiclink|signup)/.test(h) || /[?&]code=/.test(location.search)) return { page: 'admin' };
   return { page: 'home' };
 }
 

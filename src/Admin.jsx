@@ -16,15 +16,19 @@ const WA_INVITE = {
 export default function Admin() {
   const [state, setState] = useState('loading'); // loading | login | denied | ok
   const [me, setMe] = useState(null);
+  const [linkErr, setLinkErr] = useState('');
   const check = useCallback(async () => {
+    const err = new URLSearchParams(location.hash.replace(/^#\/?/, '')).get('error_description');
+    if (err) { setLinkErr(err.replace(/\+/g, ' ')); }
     const s = await session();
+    if (s && !location.hash.startsWith('#/admin')) history.replaceState(null, '', location.pathname + '#/admin');
     if (!s) return setState('login');
     try { const w = await rpc('admin_whoami'); setMe(w); setState(w.admin ? 'ok' : 'denied'); } catch { setState('denied'); }
   }, []);
   useEffect(() => { document.documentElement.dir = 'ltr'; check(); return onAuth(check); }, [check]);
 
   if (state === 'loading') return <div className="empty">Loading…</div>;
-  if (state === 'login') return <Login />;
+  if (state === 'login') return <Login linkErr={linkErr} />;
   if (state === 'denied') return (
     <div className="welcome"><div className="card" style={{ marginTop: 60 }}>
       <b>This email isn't an admin yet.</b><p className="muted">Ask Tal to add you.</p>
@@ -33,7 +37,7 @@ export default function Admin() {
   return <Dashboard me={me} />;
 }
 
-function Login() {
+function Login({ linkErr }) {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [err, setErr] = useState('');
@@ -44,6 +48,7 @@ function Login() {
       <div className="card">
         {sent ? <p>Check your email and tap the login link. 📬</p> : (
           <>
+            {linkErr && <p style={{ color: 'var(--red)' }}>That login link didn't work ({linkErr}). Send yourself a new one below.</p>}
             <label className="f">Your email</label>
             <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
             {err && <p style={{ color: 'var(--red)' }}>{err}</p>}

@@ -12,7 +12,7 @@ export async function ready() {
   if (DEMO) {
     if (!demo) demo = await import('./demo.js').then((m) => m.start());
   } else if (!supabase) {
-    supabase = createClient(URL, KEY);
+    supabase = createClient(URL, KEY, { auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true } });
   }
 }
 
