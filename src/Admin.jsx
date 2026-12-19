@@ -165,7 +165,7 @@ function Week({ flash }) {
                   <div className="teams">{g.home}<span className="vs">vs</span>{g.away}</div>
                   <div className="small muted">📍 {g.venue}{g.code ? ' · ' + g.code : ''}</div>
                   <div className="slots">
-                    {g.slots.map((s) => (
+                    {g.slots.filter((s) => s.ref_id || g.status === 'scheduled').map((s) => (
                       <button key={s.id} className={'slot ' + (s.ref_id ? 'filled' : 'open')} onClick={() => setPick({ game: g, slot: s })}>
                         <span className="r">{ROLE[s.role]}</span>{s.ref_name || 'Open'}{s.gas && ' ⛽'}
                       </button>

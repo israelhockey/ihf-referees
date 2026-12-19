@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
       - run: npm ci
+      - name: Check the Supabase key secret is set
+        run: test -n "${{ secrets.SUPABASE_ANON_KEY }}" || (echo 'Add the SUPABASE_ANON_KEY secret first' && exit 1)
       - run: npm run build
         env:
           VITE_SUPABASE_URL: https://lhyhrinhtyfnjcibdekg.supabase.co
